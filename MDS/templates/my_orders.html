@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Orders</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 20px 0;
+      color: #1e3a8a;
+      font-size: 32px;
+    }
+
+    .top-right-buttons {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      background: #2563eb;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background: #1e40af;
+    }
+
+    table {
+      width: 95%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      font-size: 15px;
+    }
+
+    th {
+      background-color: #1e40af;
+      color: white;
+      font-size: 16px;
+    }
+
+    .order-items-box {
+      width: 90%;
+      margin: 10px auto;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .order-items-box th {
+      background: #f3f4f6;
+      color: #1e3a8a;
+    }
+
+    .feedback-btn {
+      background: #22c55e;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .feedback-btn:hover {
+      background: #16a34a;
+    }
+
+    .done-btn {
+      background: #9ca3af;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: not-allowed;
+    }
+
+    .status-pending {
+      color: #d97706;
+      font-weight: bold;
+    }
+
+    .status-delivered {
+      color: #16a34a;
+      font-weight: bold;
+    }
+
+    .customer-info-row {
+      background: #eef2ff;
+      text-align: left;
+      padding: 12px;
+      border-left: 4px solid #2563eb;
+      font-size: 15px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <h1>📦 My Orders</h1>
+
+  <!-- TOP BUTTONS -->
+  <div class="top-right-buttons">
+    <a href="{{ url_for('view_products') }}" class="btn">🥛 Order More</a>
+    <a href="{{ url_for('wishlist') }}" class="btn">🛒 Cart</a>
+    <a href="{{ url_for('logout') }}" class="btn" style="background:#ef4444;">🚪 Logout</a>
+  </div>
+
+  {% if orders %}
+  <table>
+    <tr>
+      <th>Order ID</th>
+      <th>Total Amount (₹)</th>
+      <th>Status</th>
+      <th>Ordered Time</th>
+      <th>Delivered Time</th>
+      <th>Address</th>
+      <th>Actions</th>
+    </tr>
+
+    {% for order in orders %}
+    <tr>
+      <td>{{ order.order_id }}</td>
+      <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+
+      <td>
+        {% if order.status == 'Delivered' %}
+          <span class="status-delivered">Delivered</span>
+        {% else %}
+          <span class="status-pending">Pending</span>
+        {% endif %}
+      </td>
+
+      <td>{{ order.ordered_time }}</td>
+      <td>{{ order.delivered_time or "—" }}</td>
+      <td>{{ order.address }}</td>
+
+      <td>
+        {% if order.status == 'Pending' %}
+          <!-- Mark Delivered Button -->
+          <form method="POST" action="{{ url_for('mark_order_delivered', order_id=order.order_id) }}">
+            <button class="feedback-btn">✔ Mark Delivered</button>
+          </form>
+        {% else %}
+
+          {% if order.feedback_given %}
+            <button class="done-btn">✔ Feedback Submitted</button>
+          {% else %}
+            <a href="{{ url_for('give_feedback', order_id=order.order_id) }}">
+              <button class="feedback-btn">💬 Give Feedback</button>
+            </a>
+          {% endif %}
+
+        {% endif %}
+      </td>
+    </tr>
+
+    <!-- Customer Info -->
+    <tr>
+      <td colspan="7" class="customer-info-row">
+        <strong>👤 Customer:</strong> {{ order.customer_name }}  
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong>📞 Phone:</strong> {{ order.phone_number }}
+      </td>
+    </tr>
+
+    <!-- Order Items -->
+    <tr>
+      <td colspan="7">
+        <table class="order-items-box">
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Amount (₹)</th>
+          </tr>
+
+          {% for item in order['items'] %}
+
+          <tr>
+            <td style="display:flex; align-items:center; gap:12px; justify-content:center;">
+              <img src="{{ url_for('static', filename='images/' + item.image) }}"
+                   width="65" height="65" style="border-radius:10px;">
+              {{ item.product_name }}
+            </td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit }}</td>
+            <td>₹{{ "%.2f"|format(item.amount) }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </td>
+    </tr>
+
+    {% endfor %}
+  </table>
+
+  {% else %}
+    <h2 style="text-align:center; color:#666;">You have no orders yet.</h2>
+  {% endif %}
+  
+</body>
+</html>

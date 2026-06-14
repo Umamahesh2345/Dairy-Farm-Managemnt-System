@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Products - Admin</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f3f4f6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 25px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    .top-bar .btn {
+      position: absolute;
+      right: 0;
+    }
+
+    a.btn {
+      text-decoration: none;
+      background: linear-gradient(135deg, #1cd82bff, #1dd833ff);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(59,130,246,0.3);
+      transition: 0.25s ease;
+    }
+
+    a.btn:hover {
+      background: linear-gradient(135deg, #1dd839ff, #1eaf4cff);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 14px rgba(30,64,175,0.4);
+    }
+
+    .container {
+      display: flex;
+      gap: 25px;
+    }
+
+    .table-box, .add-box {
+      width: 50%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #2563eb;
+      color: white;
+      font-weight: 600;
+    }
+
+    img {
+      width: 70px;
+      height: 70px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #ddd;
+    }
+
+    form {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    form input {
+      width: 95%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    form button {
+      background-color: #22c55e;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    form button:hover {
+      background-color: #16a34a;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      padding: 8px 14px;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background: #dc2626;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="top-bar">
+    <h1>🥛 Manage Products</h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">⬅ Back to Dashboard</a>
+  </div>
+
+  <div class="container">
+
+    <!-- PRODUCT TABLE -->
+    <div class="table-box">
+      <h2>📋 Product List</h2>
+
+      <!-- 🔍 SEARCH BAR -->
+      <div style="text-align:center; margin: 15px 0;">
+        <input type="text"
+               id="searchInput"
+               placeholder="🔍 Search product..."
+               style="width: 80%; padding: 10px 15px; border-radius: 10px; border: 1px solid #bbb; font-size: 15px;">
+      </div>
+
+      <table id="productTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Cost (₹)</th>
+            <th>Unit</th>
+            <th>Stock</th>
+            <th>Update Stock</th>
+            <th>Update Price</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for p in products %}
+          <tr>
+
+            <!-- Correct numbering always -->
+            <td>{{ loop.index }}</td>
+
+            <td>
+              {% if p.image %}
+                <img src="{{ url_for('static', filename='images/' + p.image) }}">
+              {% else %}
+                ❌
+              {% endif %}
+            </td>
+
+            <td>{{ p.product_name }}</td>
+            <td>{{ p.cost_per_unit }}</td>
+            <td>{{ p.unit }}</td>
+            <td>{{ p.stock_quantity }}</td>
+
+            <!-- Update Stock -->
+            <td>
+              <form method="POST" action="{{ url_for('update_stock', pid=p.product_id) }}">
+                <input type="number" name="new_stock" step="0.01" required>
+                <button>🔄</button>
+              </form>
+            </td>
+
+            <!-- Update Price -->
+            <td>
+              <form method="POST" action="{{ url_for('update_price', pid=p.product_id) }}">
+                <input type="number" name="new_price" step="0.01" required>
+                <button>💰</button>
+              </form>
+            </td>
+
+            <!-- Delete -->
+            <td>
+              <a href="{{ url_for('delete_product', pid=p.product_id) }}"
+                 class="delete-btn"
+                 onclick="return confirm('Delete {{ p.product_name }}?')">🗑</a>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ADD PRODUCT FORM -->
+    <div class="add-box">
+      <h2>➕ Add Product</h2>
+
+      <form method="POST" action="{{ url_for('add_product') }}">
+        <input type="text" name="name" placeholder="Product Name" required>
+        <input type="number" name="cost" step="0.01" placeholder="Cost (₹)" required>
+        <input type="text" name="unit" placeholder="Unit (litre, kg)" required>
+        <input type="text" name="image" placeholder="Image filename (milk.jpg)" required>
+        <input type="number" name="stock" step="0.01" placeholder="Initial Stock" required>
+        <button type="submit">Add Product</button>
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- SEARCH SCRIPT -->
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const rows = document.querySelectorAll("#productTable tbody tr");
+
+    searchInput.addEventListener("keyup", function () {
+      const keyword = this.value.toLowerCase();
+
+      rows.forEach(row => {
+        const name = row.cells[2].innerText.toLowerCase();
+        row.style.display = name.includes(keyword) ? "" : "none";
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Give Feedback</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    body {
+      background: #f0f9ff;
+      font-family: 'Poppins', sans-serif;
+      padding: 20px;
+    }
+
+    .feedback-container {
+      background: white;
+      width: 500px;
+      margin: 40px auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      animation: fadeIn 0.7s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      color: #2563eb;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #333;
+    }
+
+    select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0 20px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    select:focus, textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 6px rgba(37, 99, 235, 0.3);
+    }
+
+    textarea {
+      height: 120px;
+      resize: none;
+    }
+
+    .btn-submit {
+      background: #2563eb;
+      color: white;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-submit:hover {
+      background: #1e40af;
+    }
+
+    .back-btn {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-btn:hover {
+      text-decoration: underline;
+    }
+
+    .order-info {
+      background: #e0f2fe;
+      padding: 12px 15px;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      color: #0c4a6e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="feedback-container">
+
+    <h2>💬 Give Feedback</h2>
+
+    <div class="order-info">
+      Feedback for Order ID: <b>{{ order.order_id }}</b>
+    </div>
+
+    <form method="POST" action="{{ url_for('submit_feedback', order_id=order.order_id) }}">
+
+      <label for="rating">Rating ⭐</label>
+      <select name="rating" id="rating" required>
+        <option value="">Select Rating</option>
+        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+        <option value="4">⭐⭐⭐⭐ Good</option>
+        <option value="3">⭐⭐⭐ Average</option>
+        <option value="2">⭐⭐ Poor</option>
+        <option value="1">⭐ Very Bad</option>
+      </select>
+
+      <label for="comment">Feedback Message 📝</label>
+      <textarea name="comment" id="comment" placeholder="Write your feedback here..."></textarea>
+
+      <button type="submit" class="btn-submit">Submit Feedback</button>
+
+    </form>
+
+    <a href="{{ url_for('my_orders') }}" class="back-btn">← Back to My Orders</a>
+
+  </div>
+
+</body>
+</html>

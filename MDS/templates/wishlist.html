@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Cart</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    body { background-color: #e6f4ff; font-family:'Poppins',sans-serif; }
+    h1 { text-align:center; background:#3b82f6; color:white; padding:15px 0; border-radius:8px; }
+    table { width:90%; margin:30px auto; border-collapse:collapse; background:white;
+            box-shadow:0 2px 10px rgba(0,0,0,0.1); border-radius:12px; overflow:hidden; }
+    th { background:#f3f4f6; color:#1e3a8a; padding:15px; }
+    td { text-align:center; padding:15px; border-bottom:1px solid #e5e7eb; }
+    tr:hover { background:#f9fafb; }
+
+    .product-cell { display:flex; align-items:center; gap:12px; padding-left:25px; }
+    .product-cell img { width:70px; height:70px; border-radius:10px; object-fit:cover; border:1px solid #ccc; }
+
+    .btn { padding:8px 15px; border-radius:6px; color:white; font-weight:bold; cursor:pointer; border:none; }
+    .logout-btn { background:#ef4444; }
+    .logout-btn:hover { background:#dc2626; }
+
+    .bottom-links { text-align:center; margin-top:20px; }
+    .bottom-links .btn { background:#3b82f6; margin:5px; }
+    .bottom-links .btn:hover { background:#2563eb; }
+
+    textarea { width:80%; padding:12px; display:block; margin:20px auto;
+               border-radius:8px; border:1px solid #ccc; font-size:15px; }
+  </style>
+</head>
+
+<body>
+
+<h1>🛒 My Cart</h1>
+
+{% if wishlist %}
+<table>
+  <tr>
+    <th>Product</th>
+    <th>Price (₹)</th>
+    <th>Quantity</th>
+    <th>Unit</th>
+    <th>Total (₹)</th>
+    <th>Action</th>
+  </tr>
+
+  {% for item in wishlist %}
+  <tr>
+    <td class="product-cell">
+      <img src="{{ url_for('static', filename='images/' + item.image) }}">
+      {{ item.product_name }}
+    </td>
+
+    <td>{{ "%.2f"|format(item.cost_per_unit) }}</td>
+    <td>{{ item.quantity }}</td>
+    <td>{{ item.unit }}</td>
+    <td>{{ "%.2f"|format(item.total_amount) }}</td>
+
+    <td>
+      <form method="POST" action="{{ url_for('remove_from_wishlist', wishlist_id=item.wishlist_id) }}"
+            onsubmit="return confirm('Remove {{ item.product_name }} from cart?');">
+        <button class="btn logout-btn">🗑 Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2 style="text-align:center; color:#0c4a6e;">💰 Grand Total: ₹{{ "%.2f"|format(grand_total) }}</h2>
+
+<form method="POST" action="{{ url_for('place_order_from_wishlist') }}">
+  <textarea name="address" placeholder="Enter delivery address (Door No, Area, City, Pincode)" required></textarea>
+
+  <div class="bottom-links">
+    <button type="submit" class="btn">🛒 Place Order</button>
+    <a href="{{ url_for('view_products') }}" class="btn">🥛 Continue Shopping</a>
+    <a href="{{ url_for('logout') }}" class="btn logout-btn">🚪 Logout</a>
+  </div>
+</form>
+
+{% else %}
+
+<div style="text-align:center; margin-top:50px;">
+  <h2>Your cart is empty 💔</h2>
+
+  <a href="{{ url_for('view_products') }}"
+     class="btn"
+     style="background:#3b82f6; text-decoration:none;">
+    🥛 Continue Shopping
+  </a>
+</div>
+
+{% endif %}
+
+</body>
+</html>

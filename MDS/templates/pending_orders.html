@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pending Orders</title>
+
+    <style>
+        body {
+            background: #f3f4f6;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .top-right {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            padding-right: 20px;
+        }
+
+        .back-btn {
+            background-color: #1e3a8a; /* NEW COLOR */
+            padding: 10px 22px;
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.3);
+        }
+
+        .back-btn:hover {
+            background-color: #162f6a;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a; /* NEW HEADER COLOR */
+            margin-top: 20px;
+            font-size: 32px;
+        }
+
+        .order-block {
+            background: white;
+            width: 95%;
+            margin: 30px auto;
+            border-radius: 12px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+            overflow: hidden;
+            padding-bottom: 20px;
+        }
+
+        .customer-info {
+            background: #eef2ff;
+            padding: 14px;
+            font-size: 16px;
+            border-left: 5px solid #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .customer-info strong {
+            color: #1e3a8a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1e3a8a; /* UPDATED HEADER COLOR */
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            font-size: 15px;
+        }
+
+        tr:hover {
+            background: #f3f4f6;
+        }
+
+        .items-table {
+            width: 92%;
+            margin: 15px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .items-table th {
+            background: #e8eaf6;
+            color: #1e3a8a;
+        }
+
+        .status-pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-right">
+        <a class="back-btn" href="{{ url_for('admin_dashboard') }}">⬅ Back to Dashboard</a>
+    </div>
+
+    <h1>⏳ Pending Orders</h1>
+
+    {% for o in orders %}
+    <div class="order-block">
+
+        <!-- CUSTOMER DETAILS -->
+        <div class="customer-info">
+            <span><strong>👤 Customer:</strong> {{ o.customer_name }}</span>
+            <span>|</span>
+            <span><strong>📞 Phone:</strong> {{ o.phone_number }}</span>
+        </div>
+
+        <!-- ORDER INFO TABLE -->
+        <table>
+            <tr>
+                <th>Order ID</th>
+                <th>Total Amount (₹)</th>
+                <th>Status</th>
+                <th>Ordered Time</th>
+                <th>Address</th>
+            </tr>
+
+            <tr>
+                <td>{{ o.order_id }}</td>
+                <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+                <td><span class="status-pending">Pending</span></td>
+                <td>{{ o.ordered_time }}</td>
+                <td>{{ o.address }}</td>
+            </tr>
+        </table>
+
+        <!-- ITEMS TABLE -->
+        <table class="items-table">
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Amount (₹)</th>
+            </tr>
+
+            {% for item in o["items"] %}
+
+            <tr>
+                <td style="display:flex; align-items:center; gap:12px; padding:10px;">
+                    <img src="{{ url_for('static', filename='images/' + item.image) }}"
+                         width="60" height="60"
+                         style="border-radius:8px; object-fit:cover;">
+                    {{ item.product_name }}
+                </td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit }}</td>
+                <td>₹{{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+    {% endfor %}
+
+</body>
+</html>

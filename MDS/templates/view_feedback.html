@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Feedback</title>
+
+  <style>
+    body {
+      background-color: #f9fafb;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* TOP-RIGHT BUTTON */
+    .top-right {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      padding-right: 20px;
+    }
+
+    .back-btn {
+      background-color:  #2563eb;
+      padding: 10px 22px;
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .back-btn:hover {
+      background-color:  #2563eb;
+      transform: translateY(-2px);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 10px;
+      color: #1e3a8a;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    table {
+      margin: 30px auto;
+      width: 90%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #3b82f6;
+      color: white;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    tr:hover {
+      background: #f3f4f6;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP-RIGHT BACK BUTTON -->
+  <div class="top-right">
+    <a href="{{ url_for('admin_dashboard') }}" class="back-btn">⬅ Back to Dashboard</a>
+  </div>
+
+  <h1>💬 Customer Feedback</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feedback ID</th>
+        <th>Customer</th>
+        <th>Phone</th>
+        <th>Order ID</th>
+        <th>Products</th>
+        <th>Rating ⭐</th>
+        <th>Comment</th>
+        <th>Submitted On</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for f in feedbacks %}
+      <tr>
+        <td>{{ f.feedback_id }}</td>
+        <td>{{ f.customer_name }}</td>
+        <td>{{ f.phone_number }}</td>
+        <td>{{ f.order_id }}</td>
+        <td>{{ f.products }}</td>
+        <td>{{ f.rating }}</td>
+        <td>{{ f.comment }}</td>
+        <td>{{ f.created_at.strftime('%Y-%m-%d %H:%M:%S') if f.created_at else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>

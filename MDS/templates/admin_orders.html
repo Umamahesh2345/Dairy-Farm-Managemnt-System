@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Orders - Admin</title>
+
+  <style>
+    body {
+      background: #f3f4f6;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .top-right {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      padding-right: 20px;
+    }
+
+    .btn-purple {
+      background-color: #6d28d9;
+      padding: 10px 22px;
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s;
+      box-shadow: 0 4px 10px rgba(109, 40, 217, 0.3);
+    }
+
+    .btn-purple:hover {
+      background-color: #5b21b6;
+      transform: translateY(-2px);
+    }
+
+    .btn-dashboard {
+      background-color: #6d28d9;
+      padding: 10px 22px;
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s;
+      box-shadow: 0 4px 10px rgba(109, 40, 217, 0.3);
+    }
+
+    .btn-dashboard:hover {
+      background-color: #5b21b6;
+      transform: translateY(-2px);
+    }
+
+    h1 {
+      text-align: center;
+      color: #4c1d95;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+
+    .order-block {
+      margin: 30px auto;
+      width: 95%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+      overflow: hidden;
+      padding-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    th {
+      background: #6d28d9;
+      color: white;
+      font-weight: 600;
+    }
+
+    .customer-info {
+      background: #f5f3ff;
+      padding: 14px;
+      font-size: 16px;
+      border-left: 5px solid #6d28d9;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .customer-info strong {
+      color: #4c1d95;
+    }
+
+    .items-table {
+      width: 92%;
+      margin: 15px auto;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .items-table th {
+      background: #ede9fe;
+      font-weight: 600;
+      color: #4c1d95;
+    }
+
+    .status-pending {
+      color: #d97706;
+      font-weight: bold;
+    }
+
+    .status-delivered {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+
+</head>
+<body>
+
+  <!-- TOP RIGHT BUTTONS -->
+  <div class="top-right">
+    <a href="{{ url_for('manage_products') }}" class="btn-purple">🥛 Manage Products</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-dashboard">⬅ Back to Dashboard</a>
+  </div>
+
+  <h1>📦 All Orders</h1>
+
+  {% for o in orders %}
+  <div class="order-block">
+
+    <!-- CUSTOMER INFO -->
+    <div class="customer-info">
+      <span><strong>👤 Customer:</strong> {{ o.customer_name }}</span>
+      <span>|</span>
+      <span><strong>📞 Phone:</strong> {{ o.customer_phone }}</span>
+    </div>
+
+    <!-- ORDER MAIN TABLE -->
+    <table>
+      <tr>
+        <th>Order ID</th>
+        <th>Total Amount (₹)</th>
+        <th>Status</th>
+        <th>Ordered Time</th>
+        <th>Delivered Time</th>
+        <th>Address</th>
+      </tr>
+
+      <tr>
+        <td>{{ o.order_id }}</td>
+        <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+
+        <td>
+          {% if o.status == "Delivered" %}
+            <span class="status-delivered">Delivered</span>
+          {% else %}
+            <span class="status-pending">Pending</span>
+          {% endif %}
+        </td>
+
+        <td>{{ o.ordered_time }}</td>
+        <td>{{ o.delivered_time or "—" }}</td>
+        <td>{{ o.address }}</td>
+      </tr>
+    </table>
+
+    <!-- ORDER ITEMS TABLE -->
+    <table class="items-table">
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Unit</th>
+        <th>Amount (₹)</th>
+      </tr>
+
+      {% for item in o["items"] %}
+      <tr>
+        <td style="display:flex; align-items:center; gap:12px; padding:10px;">
+          <img src="{{ url_for('static', filename='images/' + item.image) }}"
+               width="60" height="60"
+               style="border-radius:8px; object-fit:cover;">
+          {{ item.product_name }}
+        </td>
+
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.unit }}</td>
+        <td>₹{{ "%.2f"|format(item.amount) }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+  </div>
+  {% endfor %}
+
+</body>
+</html>

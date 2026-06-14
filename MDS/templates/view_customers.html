@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Customers</title>
+
+  <style>
+    body {
+      background-color: #f2f4f7;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* TITLE */
+    h1 {
+      margin-top: 10px;
+      color: #1d2d50;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    /* TABLE CARD */
+    .table-container {
+      width: 85%;
+      margin: 25px auto;
+      background: white;
+      border-radius: 14px;
+      padding: 5px 0 20px 0;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      border: 1px solid #d1d9e6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 18px;
+    }
+
+    /* HEADER — OPTION B (Emerald Green) */
+    th {
+      background: #2563eb;        /* Emerald green */
+      color: white;
+      padding: 15px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid  #2563eb;
+    }
+
+    /* ROWS */
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #e6e9f0;
+      color: #333;
+      font-size: 17px;
+    }
+
+    tr:hover td {
+      background: #e8fdf5;
+      transition: 0.25s;
+    }
+
+    /* TOP-RIGHT BUTTONS */
+    .top-right {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-bottom: 10px;
+      padding-right: 20px;
+    }
+
+    .btn-top {
+      background-color: #2563eb;
+      padding: 10px 22px;
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s;
+      box-shadow: 0 4px 10px  #2563eb;
+    }
+
+    .btn-top:hover {
+      background-color:  #2563eb;
+      transform: translateY(-2px);
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- BUTTONS -->
+  <div class="top-right">
+    
+    <a href="{{ url_for('manage_products') }}" class="btn-top">🥛 Manage Products</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-top">⬅ Back to Dashboard</a>
+  </div>
+
+  <h1>👥 Registered Customers</h1>
+
+  <div class="table-container">
+    <table>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+      </tr>
+
+      {% for c in customers %}
+      <tr>
+        <td>{{ c.customer_id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.phone_number }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+</body>
+</html>

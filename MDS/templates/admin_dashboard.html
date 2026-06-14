@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      background: #2563eb;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .dashboard-container {
+      width: 90%;
+      margin: 30px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card p {
+      font-size: 28px;
+      margin: 12px 0 0 0;
+      color: #2563eb;
+      font-weight: 700;
+    }
+
+    .actions {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .actions a {
+      background: #3b82f6;
+      color: white;
+      padding: 12px 22px;
+      margin: 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      display: inline-block;
+    }
+
+    .actions a:hover {
+      background: #1e40af;
+    }
+
+    .logout-btn {
+      background: #ef4444 !important;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">👨‍💼 Admin Dashboard</div>
+
+  <div class="dashboard-container">
+
+    <div class="card">
+      <h3>Total Customers</h3>
+      <p>{{ total_customers }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Total Orders</h3>
+      <p>{{ total_orders }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Pending Orders</h3>
+      <p>{{ pending_orders }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Total Revenue (₹)</h3>
+      <p>{{ "%.2f"|format(total_revenue) }}</p>
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <a href="{{ url_for('view_all_orders') }}">📦 View Orders</a>
+    <a href="{{ url_for('manage_products') }}">🥛 Manage Products</a>
+    <a href="{{ url_for('pending_orders') }}" class="btn" 
+   style="background:#ef4444; margin-left:10px;">
+   🚚 Pending Orders
+</a>
+
+    <a href="{{ url_for('view_customers') }}">👥 View Customers</a>
+    <a href="{{ url_for('view_feedback') }}">💬 View Feedback</a>
+    <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Logout</a>
+  </div>
+
+</body>
+</html>

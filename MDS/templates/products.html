@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Available Products</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <h1>🥛 Available Dairy Products</h1>
+
+  <!-- Search Bar -->
+  <div style="text-align: center; margin-bottom: 20px;">
+    <input type="text" id="searchInput" 
+           placeholder="🔍 Search product..." 
+           style="padding: 10px 15px; width: 60%; border-radius: 8px; border: 1px solid #ccc; font-size: 16px;">
+  </div>
+</div>
+
+<!-- PRODUCT GRID -->
+<div class="product-grid">
+
+  {% for p in products %}
+  <div class="card product-card">
+
+    <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.product_name }}">
+
+    <div class="card-content">
+
+      <h3 class="product-name">{{ p.product_name }}</h3>
+
+      <p class="price">₹{{ p.cost_per_unit }} / {{ p.unit }}</p>
+      <p class="stock">Stock Left: {{ p.stock_quantity }} {{ p.unit }}</p>
+
+      <!-- QUANTITY INPUT -->
+      <label>Enter Quantity:</label>
+      <input type="number" id="qty_{{ p.product_id }}" 
+             name="qty_{{ p.product_id }}" step="0.1" min="0" placeholder="0">
+
+      <!-- WARNING -->
+      <p id="warn_{{ p.product_id }}" 
+         style="display:none; color:red; font-weight:bold; font-size:14px;">
+      </p>
+
+      <!-- Add to Cart -->
+      <button type="button" class="btn wishlist-btn" id="wishBtn_{{ p.product_id }}"
+              onclick="addToWishlist({{ p.product_id }})">
+        🛒 Add to Cart
+      </button>
+
+      <!-- Hidden Stock -->
+      <input type="hidden" id="stock_{{ p.product_id }}" value="{{ p.stock_quantity }}">
+
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+
+<!-- BOTTOM BUTTONS -->
+<div class="bottom-links">
+  <a href="{{ url_for('wishlist') }}" class="btn wishlist-btn">🛒 View Cart</a>
+  <a href="{{ url_for('my_orders') }}" class="btn">📦 My Orders</a>
+  <a href="{{ url_for('logout') }}" class="btn logout-btn">🚪 Logout</a>
+</div>
+
+
+<!-- ADD TO WISHLIST JS (FIXED) -->
+<script>
+function addToWishlist(productId) {
+
+    const qtyInput = document.getElementById(`qty_${productId}`);
+    const qtyValue = qtyInput.value.trim();
+    const stockLeft = parseFloat(document.getElementById(`stock_${productId}`).value);
+
+    const quantity = qtyValue === "" || isNaN(qtyValue) || parseFloat(qtyValue) <= 0 
+                     ? 1 
+                     : parseFloat(qtyValue);
+
+    if (quantity > stockLeft) {
+        alert(`❌ Cannot add to cart!\nOnly ${stockLeft} units available.`);
+        return;
+    }
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/add_to_wishlist/${productId}`;
+
+    const inputQty = document.createElement('input');
+    inputQty.type = 'hidden';
+    inputQty.name = 'quantity';
+    inputQty.value = quantity;
+    form.appendChild(inputQty);
+
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+<!-- SEARCH BAR JS -->
+<script>
+const searchInput = document.getElementById('searchInput');
+const cards = document.querySelectorAll('.product-card');
+
+searchInput.addEventListener('keyup', function () {
+  const filter = this.value.toLowerCase();
+  
+  cards.forEach(card => {
+    const name = card.querySelector('.product-name').textContent.toLowerCase();
+    card.style.display = name.includes(filter) ? '' : 'none';
+  });
+});
+</script>
+
+<!-- STOCK VALIDATION JS (FIXED) -->
+<script>
+function validateStock(productId, stockLeft) {
+
+    const qtyInput = document.getElementById(`qty_${productId}`);
+    const warning = document.getElementById(`warn_${productId}`);
+    const wishBtn = document.getElementById(`wishBtn_${productId}`);
+
+    qtyInput.addEventListener("input", function () {
+
+        const qty = parseFloat(qtyInput.value) || 0;
+
+        if (qty > stockLeft) {
+
+            warning.style.display = "block";
+            warning.innerText = `❌ Only ${stockLeft} in stock!`;
+
+            wishBtn.disabled = true;
+            wishBtn.style.opacity = 0.5;
+
+        } else {
+
+            warning.style.display = "none";
+
+            wishBtn.disabled = false;
+            wishBtn.style.opacity = 1;
+        }
+    });
+}
+
+{% for p in products %}
+validateStock({{ p.product_id }}, {{ p.stock_quantity }});
+{% endfor %}
+</script>
+
+</body>
+</html>
